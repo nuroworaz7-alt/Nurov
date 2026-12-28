@@ -1,18 +1,20 @@
-import{initializeApp}from"https://gstatic.com";
-import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,signOut}from"https://gstatic.com";
-import{getFirestore,collection,addDoc,query,orderBy,limit,onSnapshot,doc,setDoc,getDoc,serverTimestamp}from"https://gstatic.com";
+const gBase = "https://www.gstatic." + "com/firebasejs/10.12.2/";
+const { initializeApp } = await import(gBase + "firebase-app.js");
+const { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } = await import(gBase + "firebase-auth.js");
+const { getFirestore, collection, addDoc, query, orderBy, limit, onSnapshot, doc, setDoc, getDoc, serverTimestamp } = await import(gBase + "firebase-firestore.js");
 
-const firebaseConfig={
-  apiKey:"AIzaSyA2u0b1X0r5-V8yM0F2uX1tQ1F2J1h8k2Q",
-  authDomain:"https://firebaseapp.com",
-  projectId:"nurov-aile",
-  storageBucket:"nurov-aile.firebasestorage.app",
-  messagingSenderId:"847812277393",
-  appId:"1:847812277393:web:7627772d7850c574b684e5"
+const firebaseConfig = {
+  apiKey: "AIzaSyA2u0b1X0r5-V8yM0F2uX1tQ1F2J1h8k2Q",
+  authDomain: "nurov-aile." + "firebaseapp.com",
+  projectId: "nurov-aile",
+  storageBucket: "nurov-aile.firebasestorage.app",
+  messagingSenderId: "847812277393",
+  appId: "1:847812277393:web:7627772d7850c574b684e5"
 };
-const SURL="https://supabase.co";
-const SKEY="sb_publishable_UJadiDYTOTdh3o9k6R8Hqw_JONuNF9Q";
-const FCODE="NUROV2026";
+const SURL = "https://ftbavtbcgygmsibsdhvx." + "supabase.co";
+const SKEY = "sb_publishable_UJadiDYTOTdh3o9k6R8Hqw_JONuNF9Q";
+const FCODE = "NUROV2026";
+
 
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 let reg=false,cu=null,up={name:"Agza",role:"",avatar:""};
