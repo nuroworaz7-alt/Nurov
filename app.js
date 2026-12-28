@@ -1,7 +1,8 @@
 const gBase = "https://www.gstatic." + "com/firebasejs/10.12.2/";
 const { initializeApp } = await import(gBase + "firebase-app.js");
 const { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } = await import(gBase + "firebase-auth.js");
-const { getFirestore, collection, addDoc, query, orderBy, limit, onSnapshot, doc, setDoc, getDoc, serverTimestamp } = await import(gBase + "firebase-firestore.js");
+const { getFirestore, collection, addDoc, query, orderBy, limit, onSnapshot, doc, setDoc, getDoc, updateDoc, deleteDoc, arrayUnion, serverTimestamp } = await import(gBase + "firebase-firestore.js");
+
 
 const firebaseConfig = {
   apiKey: "AIzaSyCwhonvHn-u8RrhtRJSsVOIscQDym9uo7Y",
@@ -60,23 +61,40 @@ onAuthStateChanged(auth,async(u)=>{
 
 window.lout=()=>signOut(auth);
 const esc=(s)=>s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+function lmsg() {
+  onSnapshot(query(collection(db, "messages"), orderBy("createdAt", "asc"), limit(100)), (sn) => {
+    chat.innerHTML = "";
+    sn.forEach((d) => {
+      const m = d.data(), me = m.uid === cu.uid, dv = document.createElement('div');
+      dv.className = "msg " + (me ? "me" : "other");
 
-function lmsg(){
-  onSnapshot(query(collection(db,"messages"),orderBy("createdAt","asc"),limit(100)),(sn)=>{
-    chat.innerHTML="";
-    sn.forEach((d)=>{
-      const m=d.data(),me=m.uid===cu.uid,dv=document.createElement('div');
-      dv.className="msg "+(me?"me":"other");
-      const tm=(m.createdAt&&m.createdAt.toDate)?m.createdAt.toDate().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):"";
-      const av=m.avatar?`<img src="${m.avatar}" class="av">`:`<div class="av">${(m.sender||"N")[0].toUpperCase()}</div>`;
+      const seen = m.seenBy || [];
+      if (!me && !seen.includes(up.name)) {
+        updateDoc(doc(db, "messages", d.id), { seenBy: arrayUnion(up.name) }).catch(() => {});
+      }
+
+      const tm = (m.createdAt && m.createdAt.toDate) ? m.createdAt.toDate().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "";
+      const av = m.avatar ? `<img src="${m.avatar}" class="av">` : `<div class="av">${(m.sender || "N")[0].toUpperCase()}</div>`;
       let bd = m.type === "image" ? `<img src="${m.mediaUrl}" class="med" loading="lazy" onclick="window.open('${m.mediaUrl}','_blank')">` : m.type === "video" ? `<video src="${m.mediaUrl}" class="med" controls preload="metadata"></video>` : m.type === "audio" ? `<audio src="${m.mediaUrl}" controls style="max-width:220px;height:38px;margin-top:4px"></audio>` : `<div>${esc(m.text)}</div>`;
-      
-      dv.innerHTML=`${!me?`<div class="mh">${av}<span class="snd">${esc(m.sender)}</span>${m.role?`<span class="rl">(${esc(m.role)})</span>`:''}</div>`:''}${bd}<div class="tm">${tm}</div>`;
+
+      const readers = seen.filter(n => n !== m.sender);
+      const seenHtml = me && readers.length > 0 ? `<span style="color:#075e54;font-weight:bold;margin-right:6px">✓✓ Okady: ${esc(readers.join(", "))}</span>` : (me ? `<span style="margin-right:4px">✓</span>` : "");
+      const delBtn = me ? `<span onclick="delMsg('${d.id}')" style="cursor:pointer;margin-left:6px;opacity:.7" title="Poz">🗑️</span>` : "";
+
+      dv.innerHTML = `${!me ? `<div class="mh">${av}<span class="snd">${esc(m.sender)}</span>${m.role ? `<span class="rl">(${esc(m.role)})</span>` : ''}</div>` : ''}${bd}<div class="tm">${seenHtml}${tm}${delBtn}</div>`;
       chat.appendChild(dv);
     });
-    chat.scrollTop=chat.scrollHeight;
+    chat.scrollTop = chat.scrollHeight;
   });
 }
+
+window.delMsg = async (id) => {
+  if (confirm("Bu habary pozmak isleýärsiňizmi?")) {
+    await deleteDoc(doc(db, "messages", id));
+  }
+};
+
+
 
 window.stxt=async()=>{
   const t=minp.value.trim();if(!t)return;minp.value="";
