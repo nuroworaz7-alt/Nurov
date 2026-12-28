@@ -94,12 +94,11 @@ window.delMsg = async (id) => {
   }
 };
 
-
-
-window.stxt=async()=>{
-  const t=minp.value.trim();if(!t)return;minp.value="";
-  await addDoc(collection(db,"messages"),{uid:cu.uid,sender:up.name,role:up.role||"",avatar:up.avatar||"",type:"text",text:t,createdAt:serverTimestamp()});
+window.stxt = async () => {
+  const t = minp.value.trim(); if (!t) return; minp.value = "";
+  await addDoc(collection(db, "messages"), { uid: cu.uid, sender: up.name, role: up.role || "", avatar: up.avatar || "", type: "text", text: t, createdAt: serverTimestamp() });
 };
+
 
 function cimg(f,mw=800,q=.65){
   return new Promise(res=>{
