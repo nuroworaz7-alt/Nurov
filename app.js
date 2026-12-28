@@ -45,15 +45,16 @@ window.hauth=async()=>{
   abtn.disabled=false;
 };
 
-onAuthStateChanged(auth,async(u)=>{
+onAuthStateChanged(auth, async (u) => {
   document.getElementById('splash')?.classList.add('hidden');
-  if(u){
-    cu=u;const s=await getDoc(doc(db,"users",u.uid));if(s.exists())up=s.data();
+  if (u) {
+    cu = u; const s = await getDoc(doc(db, "users", u.uid)); if (s.exists()) up = s.data();
     document.getElementById('auth-screen').classList.add('hidden');
     document.getElementById('app-screen').classList.remove('hidden');
+    if ("Notification" in window && Notification.permission === "default") Notification.requestPermission();
     lmsg();
-  }else{
-    cu=null;
+  } else {
+    cu = null;
     document.getElementById('auth-screen').classList.remove('hidden');
     document.getElementById('app-screen').classList.add('hidden');
   }
@@ -61,8 +62,46 @@ onAuthStateChanged(auth,async(u)=>{
 
 window.lout=()=>signOut(auth);
 const esc=(s)=>s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+let firstLoad = true;
+function playTone(isCall) {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const notes = isCall ? new Array(523, 659, 784, 1046, 784, 1046) : new Array(880, 1108);
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = isCall ? "triangle" : "sine";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.25, ctx.currentTime + i * 0.16);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (i + 1) * 0.16);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + i * 0.16);
+      osc.stop(ctx.currentTime + (i + 1) * 0.16);
+    });
+  } catch (e) {}
+}
+
 function lmsg() {
   onSnapshot(query(collection(db, "messages"), orderBy("createdAt", "asc"), limit(100)), (sn) => {
+    if (!firstLoad) {
+      sn.docChanges().forEach((chg) => {
+        if (chg.type === "added") {
+          const nm = chg.doc.data();
+          if (nm.uid !== cu.uid) {
+            const isCall = (nm.text || "").includes("jaň başlady");
+            playTone(isCall);
+            if (navigator.vibrate) navigator.vibrate(isCall ? [400, 200, 400, 200, 400] : [200]);
+            if ("Notification" in window && Notification.permission === "granted") {
+              new Notification(isCall ? `📞 ${nm.sender} jaň edýär!` : `♛ NUROV — ${nm.sender}`, {
+                body: nm.type === "image" ? "📷 Surat iberdi" : nm.type === "video" ? "🎥 Wideo iberdi" : nm.type === "audio" ? "🎙️ Sesli habar" : nm.text,
+                icon: "./icon.png"
+              });
+            }
+          }
+        }
+      });
+    }
+    firstLoad = false;
+
     chat.innerHTML = "";
     sn.forEach((d) => {
       const m = d.data(), me = m.uid === cu.uid, dv = document.createElement('div');
