@@ -47,6 +47,8 @@ onAuthStateChanged(auth, async (u) => {
     if (s.exists()) {
       up = s.data();
       if (!up.nurovId) { up.nurovId = genId(); await updateDoc(doc(db, "users", u.uid), { nurovId: up.nurovId }); }
+      if (!up.uid) { up.uid = u.uid; await updateDoc(doc(db, "users", u.uid), { uid: u.uid }); }
+      
     }
     document.getElementById('auth-screen').classList.add('hidden');
     document.getElementById('home-screen').classList.remove('hidden');
@@ -103,7 +105,8 @@ window.searchById = async () => {
   if (!qid || !qid.trim()) return;
   const sn = await getDocs(query(collection(db, "users"), where("nurovId", "==", qid.trim().toUpperCase())));
   if (sn.empty) return alert("Bu ID bilen ulanyjy tapylmady!");
-  const target = sn.docs[0].data();
+  const target = sn.docs.at(0).data();
+  
   if (target.uid === cu.uid) return alert("Bu siziň öz ID-ňiz!");
   showUserProfile(target);
 };
@@ -171,7 +174,8 @@ window.addMemberById = async () => {
   if (!qid) return;
   const sn = await getDocs(query(collection(db, "users"), where("nurovId", "==", qid)));
   if (sn.empty) return alert("Bu ID bilen ulanyjy tapylmady!");
-  const target = sn.docs[0].data();
+  const target = sn.docs.at(0).data();
+  
   await updateDoc(doc(db, "chats", activeChat.id), { members: arrayUnion(target.uid) });
   document.getElementById('g-add-id').value = "";
   alert(target.name + " topara goşuldy!");
@@ -259,7 +263,7 @@ async function usup(b, ext) {
 }
 
 window.umedia = async (ev, tp) => {
-  const f = ev.target.files; if (!f || !activeChat) return;
+  const f = ev.target.files.item(0); if (!f || !activeChat) return;
   st.innerText = tp === 'image' ? "Surat kiçeldilýär we iberilýär..." : "Wideo iberilýär, garaşyň..."; st.classList.remove('hidden');
   try {
     let b = f, ext = f.name.split('.').pop();
