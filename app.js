@@ -1,0 +1,114 @@
+import{initializeApp}from"https://gstatic.com";
+import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,signOut}from"https://gstatic.com";
+import{getFirestore,collection,addDoc,query,orderBy,limit,onSnapshot,doc,setDoc,getDoc,serverTimestamp}from"https://gstatic.com";
+
+const firebaseConfig={
+  apiKey:"AIzaSyA2u0b1X0r5-V8yM0F2uX1tQ1F2J1h8k2Q",
+  authDomain:"https://firebaseapp.com",
+  projectId:"nurov-aile",
+  storageBucket:"nurov-aile.firebasestorage.app",
+  messagingSenderId:"847812277393",
+  appId:"1:847812277393:web:7627772d7850c574b684e5"
+};
+const SURL="https://supabase.co";
+const SKEY="sb_publishable_UJadiDYTOTdh3o9k6R8Hqw_JONuNF9Q";
+const FCODE="NUROV2026";
+
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+let reg=false,cu=null,up={name:"Agza",role:"",avatar:""};
+
+function nameToEmail(n){
+  const clean=n.toLowerCase().replace(/[^a-z0-9]/g,'');
+  return (clean||"user"+n.length)+"@nurov.app";
+}
+
+window.stab=(m)=>{reg=!!m;tl.classList.toggle('active',!reg);tr.classList.toggle('active',reg);rf.classList.toggle('hidden',!reg);abtn.innerText=reg?"Hasap döret":"Içeri gir";aerr.classList.add('hidden')};
+const serr=(t)=>{aerr.innerText=t;aerr.classList.remove('hidden')};
+
+window.hauth=async()=>{
+  const n=aname.value.trim(),p=ap.value.trim();
+  if(!n||!p)return serr("Adyňyzy we paroly ýazyň!");
+  if(p.length<6)return serr("Parol iň az 6 nyşan bolmaly!");
+  const e=nameToEmail(n);
+  abtn.disabled=true;
+  try{
+    if(reg){
+      const r=rr.value.trim(),c=rc.value.trim();
+      if(c.toUpperCase()!==FCODE){abtn.disabled=false;return serr("Maşgala kody nädogry!")}
+      const cr=await createUserWithEmailAndPassword(auth,e,p);
+      await setDoc(doc(db,"users",cr.user.uid),{name:n,role:r,avatar:""});
+    }else await signInWithEmailAndPassword(auth,e,p);
+  }catch(x){serr("Ýalňyşlyk: Adyňyzy ýa-da paroly barlaň!")}
+  abtn.disabled=false;
+};
+
+onAuthStateChanged(auth,async(u)=>{
+  if(u){
+    cu=u;const s=await getDoc(doc(db,"users",u.uid));if(s.exists())up=s.data();
+    document.getElementById('auth-screen').classList.add('hidden');
+    document.getElementById('app-screen').classList.remove('hidden');
+    lmsg();
+  }else{
+    cu=null;
+    document.getElementById('auth-screen').classList.remove('hidden');
+    document.getElementById('app-screen').classList.add('hidden');
+  }
+});
+
+window.lout=()=>signOut(auth);
+const esc=(s)=>s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+function lmsg(){
+  onSnapshot(query(collection(db,"messages"),orderBy("createdAt","asc"),limit(100)),(sn)=>{
+    chat.innerHTML="";
+    sn.forEach((d)=>{
+      const m=d.data(),me=m.uid===cu.uid,dv=document.createElement('div');
+      dv.className="msg "+(me?"me":"other");
+      const tm=(m.createdAt&&m.createdAt.toDate)?m.createdAt.toDate().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):"";
+      const av=m.avatar?`<img src="${m.avatar}" class="av">`:`<div class="av">${(m.sender||"N")[0].toUpperCase()}</div>`;
+      let bd=m.type==="image"?`<img src="${m.mediaUrl}" class="med" loading="lazy" onclick="window.open('${m.mediaUrl}','_blank')">`:m.type==="video"?`<video src="${m.mediaUrl}" class="med" controls preload="metadata"></video>`:`<div>${esc(m.text)}</div>`;
+      dv.innerHTML=`${!me?`<div class="mh">${av}<span class="snd">${esc(m.sender)}</span>${m.role?`<span class="rl">(${esc(m.role)})</span>`:''}</div>`:''}${bd}<div class="tm">${tm}</div>`;
+      chat.appendChild(dv);
+    });
+    chat.scrollTop=chat.scrollHeight;
+  });
+}
+
+window.stxt=async()=>{
+  const t=minp.value.trim();if(!t)return;minp.value="";
+  await addDoc(collection(db,"messages"),{uid:cu.uid,sender:up.name,role:up.role||"",avatar:up.avatar||"",type:"text",text:t,createdAt:serverTimestamp()});
+};
+
+function cimg(f,mw=800,q=.65){
+  return new Promise(res=>{
+    const r=new FileReader();r.readAsDataURL(f);
+    r.onload=e=>{const i=new Image();i.src=e.target.result;i.onload=()=>{const c=document.createElement('canvas');let w=i.width,h=i.height;if(w>mw){h=Math.round(h*mw/w);w=mw}c.width=w;c.height=h;c.getContext('2d').drawImage(i,0,0,w,h);c.toBlob(b=>res(b),'image/jpeg',q)}};
+  });
+}
+
+async function usup(b,ext){
+  const fn=`${Date.now()}_${Math.random().toString(36).slice(2,7)}.${ext}`;
+  const r=await fetch(`${SURL}/storage/v1/object/Medya/${fn}`,{method:"POST",headers:{"apikey":SKEY,"Authorization":`Bearer ${SKEY}`,"Content-Type":b.type||"application/octet-stream"},body:b});
+  if(!r.ok)throw 0;
+  return`${SURL}/storage/v1/object/public/Medya/${fn}`;
+}
+
+window.umedia=async(ev,tp)=>{
+  const f=ev.target.files[0];if(!f)return;
+  st.innerText=tp==='image'?"Surat kiçeldilýär we iberilýär...":"Wideo iberilýär, garaşyň...";
+  st.classList.remove('hidden');
+  try{
+    let b=f,ext=f.name.split('.').pop();
+    if(tp==='image'){b=await cimg(f);ext='jpg'}
+    else if(f.size>25*1024*1024){alert("Haýyş, pes internet üçin 25 MB-dan kiçi wideo saýlaň.");st.classList.add('hidden');return}
+    const url=await usup(b,ext);
+    await addDoc(collection(db,"messages"),{uid:cu.uid,sender:up.name,role:up.role||"",avatar:up.avatar||"",type:tp,mediaUrl:url,createdAt:serverTimestamp()});
+  }catch{alert("Iberilmedi: Internet baglanyşygyňyzy barlaň.")}
+  st.classList.add('hidden');ev.target.value="";
+};
+
+window.oprof=()=>{pname.value=up.name||"";prole.value=up.role||"";uavp();pmod.classList.remove('hidden')};
+window.cprof=()=>pmod.classList.add('hidden');
+function uavp(){pavb.innerHTML=up.avatar?`<img src="${up.avatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`:(up.name||"N")[0].toUpperCase()}
+window.uav=async(ev)=>{const f=ev.target.files[0];if(!f)return;up.avatar=await usup(await cimg(f,250,.7),'jpg');uavp()};
+window.sprof=async()=>{const n=pname.value.trim();if(!n)return alert("Adyňyz boş bolmaly däl!");up.name=n;up.role=prole.value.trim();await setDoc(doc(db,"users",cu.uid),up);cprof()};
