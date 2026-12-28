@@ -158,14 +158,15 @@ window.trec = async () => {
   }
 };
 
-window.startCall = async () => {
+window.startCall = () => {
   const room = "NurovMasgalaOtagy2026Secret";
   const jBase = "https://meet.jit." + "si/";
   const callUrl = `${jBase}${room}#userInfo.displayName="${encodeURIComponent(up.name)}"&config.prejoinPageEnabled=false`;
-  await addDoc(collection(db, "messages"), {
+  window.open(callUrl, "_blank");
+  addDoc(collection(db, "messages"), {
     uid: cu.uid, sender: up.name, role: up.role || "", avatar: up.avatar || "",
     type: "text", text: "📞 Wideo / Sesli jaň başlady! Goşulmak üçin ýokardaky 'Jaň' düwmesine basyň.",
     createdAt: serverTimestamp()
   });
-  window.open(callUrl, "_blank");
 };
+
