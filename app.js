@@ -103,7 +103,8 @@ window.searchById = async () => {
   if (!qid || !qid.trim()) return;
   const sn = await getDocs(query(collection(db, "users"), where("nurovId", "==", qid.trim().toUpperCase())));
   if (sn.empty) return alert("Bu ID bilen ulanyjy tapylmady!");
-  const target = sn.docs[0].data();
+  const target = sn.docs.at(0).data();
+  
   if (target.uid === cu.uid) return alert("Bu siziň öz ID-ňiz!");
   showUserProfile(target);
 };
@@ -171,7 +172,8 @@ window.addMemberById = async () => {
   if (!qid) return;
   const sn = await getDocs(query(collection(db, "users"), where("nurovId", "==", qid)));
   if (sn.empty) return alert("Bu ID bilen ulanyjy tapylmady!");
-  const target = sn.docs[0].data();
+  const target = sn.docs.at(0).data();
+
   await updateDoc(doc(db, "chats", activeChat.id), { members: arrayUnion(target.uid) });
   document.getElementById('g-add-id').value = "";
   alert(target.name + " topara goşuldy!");
