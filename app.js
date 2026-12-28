@@ -45,6 +45,7 @@ window.hauth=async()=>{
 };
 
 onAuthStateChanged(auth,async(u)=>{
+  document.getElementById('splash')?.classList.add('hidden');
   if(u){
     cu=u;const s=await getDoc(doc(db,"users",u.uid));if(s.exists())up=s.data();
     document.getElementById('auth-screen').classList.add('hidden');
@@ -68,7 +69,8 @@ function lmsg(){
       dv.className="msg "+(me?"me":"other");
       const tm=(m.createdAt&&m.createdAt.toDate)?m.createdAt.toDate().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):"";
       const av=m.avatar?`<img src="${m.avatar}" class="av">`:`<div class="av">${(m.sender||"N")[0].toUpperCase()}</div>`;
-      let bd=m.type==="image"?`<img src="${m.mediaUrl}" class="med" loading="lazy" onclick="window.open('${m.mediaUrl}','_blank')">`:m.type==="video"?`<video src="${m.mediaUrl}" class="med" controls preload="metadata"></video>`:`<div>${esc(m.text)}</div>`;
+      let bd = m.type === "image" ? `<img src="${m.mediaUrl}" class="med" loading="lazy" onclick="window.open('${m.mediaUrl}','_blank')">` : m.type === "video" ? `<video src="${m.mediaUrl}" class="med" controls preload="metadata"></video>` : m.type === "audio" ? `<audio src="${m.mediaUrl}" controls style="max-width:220px;height:38px;margin-top:4px"></audio>` : `<div>${esc(m.text)}</div>`;
+      
       dv.innerHTML=`${!me?`<div class="mh">${av}<span class="snd">${esc(m.sender)}</span>${m.role?`<span class="rl">(${esc(m.role)})</span>`:''}</div>`:''}${bd}<div class="tm">${tm}</div>`;
       chat.appendChild(dv);
     });
@@ -114,3 +116,52 @@ window.cprof=()=>pmod.classList.add('hidden');
 function uavp(){pavb.innerHTML=up.avatar?`<img src="${up.avatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`:(up.name||"N")[0].toUpperCase()}
 window.uav=async(ev)=>{const f=ev.target.files[0];if(!f)return;up.avatar=await usup(await cimg(f,250,.7),'jpg');uavp()};
 window.sprof=async()=>{const n=pname.value.trim();if(!n)return alert("Adyňyz boş bolmaly däl!");up.name=n;up.role=prole.value.trim();await setDoc(doc(db,"users",cu.uid),up);cprof()};
+let mr = null, chunks = [];
+window.trec = async () => {
+  const btn = document.getElementById('rbtn');
+  if (!mr || mr.state === "inactive") {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mr = new MediaRecorder(stream, { audioBitsPerSecond: 24000 });
+      chunks = [];
+      mr.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+      mr.onstop = async () => {
+        stream.getTracks().forEach(t => t.stop());
+        const blob = new Blob(chunks, { type: "audio/webm" });
+        st.innerText = "Ses iberilýär, garaşyň...";
+        st.classList.remove('hidden');
+        try {
+          const url = await usup(blob, "webm");
+          await addDoc(collection(db, "messages"), { uid: cu.uid, sender: up.name, role: up.role || "", avatar: up.avatar || "", type: "audio", mediaUrl: url, createdAt: serverTimestamp() });
+        } catch { alert("Ses iberilmedi: Interneti barlaň."); }
+        st.classList.add('hidden');
+      };
+      mr.start();
+      btn.innerText = "⏹️";
+      btn.style.background = "#d32f2f";
+      st.innerText = "🔴 Ses ýazylýar... Ibermek üçin ⏹️ basyň";
+      st.classList.remove('hidden');
+    } catch { alert("Mikrofona rugsat beriň!"); }
+  } else {
+    mr.stop();
+    btn.innerText = "🎙️";
+    btn.style.background = "#075e54";
+  }
+};
+
+window.startCall = async () => {
+  const room = "NurovMasgalaOtagy2026Secret";
+  const jBase = "https://meet.jit." + "si/";
+  document.getElementById('call-frame').src = `${jBase}${room}#userInfo.displayName="${encodeURIComponent(up.name)}"&config.prejoinPageEnabled=false&config.startWithVideoMuted=false`;
+  document.getElementById('call-modal').classList.remove('hidden');
+  await addDoc(collection(db, "messages"), {
+    uid: cu.uid, sender: up.name, role: up.role || "", avatar: up.avatar || "",
+    type: "text", text: "📞 Wideo / Sesli jaň başlady! Goşulmak üçin ýokardaky '📞 Jaň' düwmesine basyň.",
+    createdAt: serverTimestamp()
+  });
+};
+
+window.endCall = () => {
+  document.getElementById('call-frame').src = "";
+  document.getElementById('call-modal').classList.add('hidden');
+};
