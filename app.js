@@ -177,9 +177,8 @@ window.trec = async () => {
 };
 
 window.startCall = () => {
-  const room = "NurovMasgalaOtagy2026Secret";
-  const jBase = "https://meet.jit." + "si/";
-  const callUrl = `${jBase}${room}#userInfo.displayName="${encodeURIComponent(up.name)}"&config.prejoinPageEnabled=false`;
+  const vBase = "https://vdo." + "ninja/";
+  const callUrl = `${vBase}?room=NurovMasgala2026&label=${encodeURIComponent(up.name)}&webcam&autostart`;
   window.open(callUrl, "_blank");
   addDoc(collection(db, "messages"), {
     uid: cu.uid, sender: up.name, role: up.role || "", avatar: up.avatar || "",
@@ -187,4 +186,3 @@ window.startCall = () => {
     createdAt: serverTimestamp()
   });
 };
-
