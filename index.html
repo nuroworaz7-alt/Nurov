@@ -66,7 +66,8 @@ header{background:#075e54;color:#fff;padding:12px 14px;display:flex;justify-cont
 <div id="app-screen" class="hidden" style="height:100%;display:flex;flex-direction:column">
   <header>
     <div class="htitle">♛ 𝐍 𝐔 𝐑 𝐎 𝐕 ♛</div>
-    <div><button class="ibtn" onclick="oprof()">👤 Profil</button><button class="ibtn" onclick="lout()">Çyk</button></div>
+    <div><button class="ibtn" style="background:#25d366;color:#000" onclick="startCall()">📞 Jaň</button>
+      <button class="ibtn" onclick="oprof()">👤 Profil</button><button class="ibtn" onclick="lout()">Çyk</button></div>
   </header>
   <div id="st" class="hidden">Ýüklenýär, garaşyň...</div>
   <div id="chat"></div>
@@ -75,6 +76,8 @@ header{background:#075e54;color:#fff;padding:12px 14px;display:flex;justify-cont
     <label class="mbtn">🎥<input type="file" accept="video/*" class="hidden" onchange="umedia(event,'video')"></label>
     <input type="text" id="minp" placeholder="Habar ýazyň..." onkeypress="if(event.key==='Enter')stxt()">
     <button id="sbtn" onclick="stxt()">➤</button>
+    <button id="rbtn" class="mbtn" style="background:#075e54;color:#fff;border:none" onclick="trec()">🎙️</button>
+    
   </div>
 </div>
 
@@ -93,6 +96,14 @@ header{background:#075e54;color:#fff;padding:12px 14px;display:flex;justify-cont
     </div>
   </div>
 </div>
+  <div id="call-modal" class="hidden" style="position:fixed;inset:0;background:#000;z-index:100;display:flex;flex-direction:column">
+  <div style="background:#075e54;color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center">
+    <span style="font-weight:bold">♛ 𝐍 𝐔 𝐑 𝐎 𝐕 ♛ — Wideo / Sesli Jaň</span>
+    <button class="ibtn" style="background:#d32f2f" onclick="endCall()">❌ Jaňy ýap</button>
+  </div>
+  <iframe id="call-frame" allow="camera; microphone; fullscreen; display-capture; autoplay" style="flex:1;border:none;width:100%;height:100%"></iframe>
+  </div>
+  
 <script type="module" src="./app.js"></script>
   <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js');}</script>
   
