@@ -4,12 +4,12 @@ const { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onA
 const { getFirestore, collection, addDoc, query, orderBy, limit, onSnapshot, doc, setDoc, getDoc, serverTimestamp } = await import(gBase + "firebase-firestore.js");
 
 const firebaseConfig = {
-  apiKey: "AIzaSyA2u0b1X0r5-V8yM0F2uX1tQ1F2J1h8k2Q",
-  authDomain: "nurov-aile." + "firebaseapp.com",
-  projectId: "nurov-aile",
-  storageBucket: "nurov-aile.firebasestorage.app",
-  messagingSenderId: "847812277393",
-  appId: "1:847812277393:web:7627772d7850c574b684e5"
+  apiKey: "AIzaSyCwhonvHn-u8RrhtRJSsVOIscQDym9uo7Y",
+  authDomain: "nurov-ce2a2." + "firebaseapp.com",
+  projectId: "nurov-ce2a2",
+  storageBucket: "nurov-ce2a2.firebasestorage.app",
+  messagingSenderId: "200587120412",
+  appId: "1:200587120412:web:15e6fb762914a18881b4d9"
 };
 const SURL = "https://ftbavtbcgygmsibsdhvx." + "supabase.co";
 const SKEY = "sb_publishable_UJadiDYTOTdh3o9k6R8Hqw_JONuNF9Q";
