@@ -17,20 +17,26 @@ body{background:#e5ddd5;height:100dvh;display:flex;flex-direction:column;overflo
 .tabs{display:flex;margin-bottom:16px;border-bottom:2px solid #eee}
 .tab{flex:1;text-align:center;padding:12px;font-size:17px;font-weight:bold;color:#777;cursor:pointer}
 .tab.active{color:#075e54;border-bottom:3px solid #075e54}
-input{width:100%;padding:13px;margin-bottom:12px;border:1px solid #bbb;border-radius:10px;font-size:17px}
-.btn{width:100%;padding:14px;background:#075e54;color:#fff;border:none;border-radius:10px;font-size:17px;font-weight:bold;cursor:pointer}
+input,textarea{width:100%;padding:12px;margin-bottom:12px;border:1px solid #bbb;border-radius:10px;font-size:16px}
+.btn{width:100%;padding:13px;background:#075e54;color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:bold;cursor:pointer}
 .btn:disabled{background:#999}
 .err{color:#d32f2f;font-size:15px;margin-bottom:12px;text-align:center;font-weight:bold}
 header{background:linear-gradient(135deg,#043927,#075e54);color:#fff;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:6px;box-shadow:0 3px 10px rgba(0,0,0,.25)}
-.htitle{font-size:17px;font-weight:bold;white-space:nowrap;color:#f5d76e}
-.hacts{display:flex;align-items:center;gap:8px;flex-shrink:0}
-.ibtn{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.25);padding:7px 11px;border-radius:12px;font-size:14px;font-weight:bold;cursor:pointer;display:flex;align-items:center;gap:5px}
+.htitle{font-size:17px;font-weight:bold;white-space:nowrap;color:#f5d76e;overflow:hidden;text-overflow:ellipsis}
+.hacts{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.ibtn{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.25);padding:7px 10px;border-radius:12px;font-size:13px;font-weight:bold;cursor:pointer;display:flex;align-items:center;gap:4px}
 .call-btn{background:linear-gradient(135deg,#d4af37,#f5d76e);color:#043927;border:none}
+#home-list{flex:1;overflow-y:auto;background:#fff}
+.citem{display:flex;align-items:center;gap:12px;padding:13px 15px;border-bottom:1px solid #eee;cursor:pointer}
+.cav{width:50px;height:50px;border-radius:50%;object-fit:cover;background:#075e54;color:#f5d76e;font-size:20px;display:flex;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0;border:2px solid #d4af37}
+.cinfo{flex:1;min-width:0}
+.cname{font-size:17px;font-weight:bold;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.csub{font-size:14px;color:#666;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #chat{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
 .msg{max-width:82%;padding:9px 13px;border-radius:16px;font-size:17px;line-height:1.35;word-wrap:break-word;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .other{background:#fff;align-self:flex-start;border-bottom-left-radius:3px}
 .me{background:#dcf8c6;align-self:flex-end;border-bottom-right-radius:3px}
-.mh{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.mh{display:flex;align-items:center;gap:6px;margin-bottom:4px;cursor:pointer}
 .av{width:24px;height:24px;border-radius:50%;object-fit:cover;background:#075e54;color:#f5d76e;font-size:12px;display:inline-flex;align-items:center;justify-content:center;font-weight:bold}
 .snd{font-size:13px;font-weight:bold;color:#075e54}
 .rl{font-size:12px;color:#666}
@@ -41,40 +47,53 @@ header{background:linear-gradient(135deg,#043927,#075e54);color:#fff;padding:10p
 #minp{margin-bottom:0;border-radius:22px;padding:10px 15px;flex:1;font-size:16px;border:1px solid #d5d5d5;background:#fff;min-width:0}
 #sbtn,#rbtn{background:linear-gradient(135deg,#075e54,#128c7e);color:#f5d76e;border:none;border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
 #st{background:#fff3cd;color:#856404;font-size:14px;font-weight:bold;text-align:center;padding:6px}
-#smod{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;justify-content:center;align-items:center;padding:12px;z-index:50}
-.pav{width:85px;height:85px;border-radius:50%;object-fit:cover;background:#075e54;color:#f5d76e;font-size:32px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;border:2px solid #d4af37}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;justify-content:center;align-items:center;padding:12px;z-index:50}
+.pav{width:90px;height:90px;border-radius:50%;object-fit:cover;background:#075e54;color:#f5d76e;font-size:34px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;border:3px solid #d4af37}
 .srow{display:flex;justify-content:space-between;align-items:center;font-size:16px}
 </style>
 </head>
 <body>
 <div id="splash" style="background:linear-gradient(135deg,#043927,#075e54);color:#f5d76e;height:100%;display:flex;justify-content:center;align-items:center;font-size:30px;font-weight:bold;letter-spacing:2px">♛ 𝐍 𝐔 𝐑 𝐎 𝐕 ♛</div>
-
 <div id="auth-screen" class="hidden">
   <div class="brand">♛ 𝐍 𝐔 𝐑 𝐎 𝐕 ♛</div>
-  <div class="sub">Maşgala aragatnaşyk ulgamy</div>
+  <div class="sub">Şahsy we toparlaýyn aragatnaşyk</div>
   <div class="card">
     <div class="tabs">
       <div class="tab active" id="tl" onclick="stab(0)">Giriş</div>
       <div class="tab" id="tr" onclick="stab(1)">Hasap döret</div>
     </div>
     <div id="aerr" class="err hidden"></div>
-    <input type="text" id="aname" placeholder="Adyňyz (mysal: Ejem, Kakam, Myrat)">
-    <div id="rf" class="hidden">
-      <input type="text" id="rr" placeholder="Ýurduňyz (mysal: Türkmenistan)">
-      <input type="text" id="rc" placeholder="Maşgala kody (NUROV2026)">
-    </div>
-    <input type="password" id="ap" placeholder="Parolyňyz (mysal: 123456)">
+    <input type="text" id="aname" placeholder="Adyňyz ýa-da ID (mysal: Myrat)">
+    <div id="rf" class="hidden"><input type="text" id="rr" placeholder="Ýurduňyz (mysal: Türkmenistan)"></div>
+    <input type="password" id="ap" placeholder="Parolyňyz (iň az 6 nyşan)">
     <button class="btn" id="abtn" onclick="hauth()">Içeri gir</button>
   </div>
+</div>
+<div id="home-screen" class="hidden" style="height:100%;display:flex;flex-direction:column">
+  <header>
+    <div class="htitle">♛ 𝐍 𝐔 𝐑 𝐎 𝐕 ♛</div>
+    <div class="hacts">
+      <button class="ibtn" onclick="searchById()">🔍 ID Gözle</button>
+      <button class="ibtn call-btn" onclick="openNewGrp()">➕ Topar</button>
+      <button class="ibtn" onclick="openSet()">⚙️</button>
+    </div>
+  </header>
+  <div id="home-list"></div>
 </div>
 
 <div id="app-screen" class="hidden" style="height:100%;display:flex;flex-direction:column">
   <header>
-    <div class="htitle">♛ 𝐍 𝐔 𝐑 𝐎 𝐕 ♛</div>
-    <div class="hacts">
-      <button class="ibtn call-btn" onclick="startCall()">📹 Jaň</button>
-      <button class="ibtn" onclick="openSet()">⚙️</button>
+    <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1">
+      <button class="ibtn" style="padding:6px 10px" onclick="goHome()">←</button>
+      <div onclick="openChatInfo()" style="display:flex;align-items:center;gap:8px;min-width:0;cursor:pointer">
+        <div id="chat-hav" class="av" style="width:34px;height:34px;font-size:15px">♛</div>
+        <div style="min-width:0">
+          <div id="chat-htitle" class="htitle">Söhbet</div>
+          <div id="chat-hsub" style="font-size:12px;color:#d8e8e4">Maglumat üçin basyň</div>
+        </div>
+      </div>
     </div>
+    <div class="hacts"><button class="ibtn call-btn" onclick="startCall()">📹 Jaň</button></div>
   </header>
   <div id="st" class="hidden">Ýüklenýär, garaşyň...</div>
   <div id="chat"></div>
@@ -87,19 +106,51 @@ header{background:linear-gradient(135deg,#043927,#075e54);color:#fff;padding:10p
   </div>
 </div>
 
-<div id="smod" class="hidden">
+<div id="gmod" class="modal hidden">
+  <div class="card" style="max-height:88dvh;overflow-y:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3 id="gmod-title" style="color:#075e54">Topar agzalary</h3>
+      <button onclick="gmod.classList.add('hidden')" style="background:none;border:none;font-size:22px;cursor:pointer">✕</button>
+    </div>
+    <div id="g-add-box" style="display:flex;gap:6px;margin-bottom:12px">
+      <input type="text" id="g-add-id" placeholder="Agzanyň ID-si (NRV-1234)" style="margin:0;flex:1">
+      <button class="btn" style="width:auto;padding:0 14px" onclick="addMemberById()">➕ Goş</button>
+    </div>
+    <div id="g-members" style="display:flex;flex-direction:column;gap:8px"></div>
+  </div>
+</div>
+
+<div id="umod" class="modal hidden">
+  <div class="card" style="text-align:center">
+    <div style="display:flex;justify-content:flex-end"><button onclick="umod.classList.add('hidden')" style="background:none;border:none;font-size:22px;cursor:pointer">✕</button></div>
+    <div id="up-av" class="pav">N</div>
+    <h2 id="up-name" style="color:#075e54;margin-bottom:2px">Agza</h2>
+    <div id="up-id" style="color:#d4af37;font-weight:bold;font-size:14px;margin-bottom:4px"></div>
+    <div id="up-role" style="color:#666;font-size:15px;margin-bottom:10px"></div>
+    <div id="up-bio" style="background:#f4f6f5;padding:12px;border-radius:10px;font-size:15px;color:#333;margin-bottom:16px"></div>
+    <button id="up-msgbtn" class="btn">💬 Şahsy hat ýaz</button>
+  </div>
+</div>
+
+<div id="smod" class="modal hidden">
   <div class="card" style="max-height:90dvh;overflow-y:auto">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;border-bottom:1px solid #eee;padding-bottom:8px">
       <h3 style="color:#075e54;font-size:20px">⚙️ Sazlamalar</h3>
-      <button onclick="closeSet()" style="background:none;border:none;font-size:22px;cursor:pointer;color:#666">✕</button>
+      <button onclick="closeSet()" style="background:none;border:none;font-size:22px;cursor:pointer">✕</button>
     </div>
     <div id="pavb" class="pav">N</div>
+    <div style="text-align:center;margin-bottom:10px">
+      <span style="background:#f4f6f5;padding:5px 12px;border-radius:8px;font-size:14px;font-weight:bold;color:#075e54">🆔 Siziň ID-ňiz: <span id="my-id-txt"></span></span>
+      <button onclick="navigator.clipboard.writeText(up.nurovId);alert('ID kopyalandy!')" style="background:#075e54;color:#fff;border:none;padding:5px 9px;border-radius:6px;font-size:12px;margin-left:4px">Kopyala</button>
+    </div>
     <label style="display:block;text-align:center;color:#075e54;font-size:15px;margin-bottom:10px;cursor:pointer;font-weight:bold">
       📷 Profil suratyny üýtget<input type="file" accept="image/*" class="hidden" onchange="uav(event)">
     </label>
     <input type="text" id="pname" placeholder="Adyňyz">
     <input type="text" id="prole" placeholder="Ýurduňyz / Ýagdaýyňyz">
-    <button class="btn" style="margin-bottom:14px;padding:11px" onclick="sprof()">💾 Profili ýatda sakla</button>
+    <textarea id="pbio" rows="2" placeholder="Özüňiz barada (Bio)..."></textarea>
+    <button class="btn" style="margin-bottom:12px;padding:11px" onclick="sprof()">💾 Profili ýatda sakla</button>
+    <button class="btn" style="background:#d4af37;color:#043927;margin-bottom:14px;padding:11px" onclick="closeSet();openNewGrp()">➕ Täze Topar Döret</button>
     <div style="border-top:1px solid #eee;padding-top:12px;display:flex;flex-direction:column;gap:12px">
       <div class="srow"><span>🌙 Garaňky tema (Gece)</span><input type="checkbox" id="set-dark" style="width:22px;height:22px;margin:0" onchange="applySet()"></div>
       <div class="srow"><span>🔔 Ses we duýduryş</span><input type="checkbox" id="set-sound" checked style="width:22px;height:22px;margin:0" onchange="applySet()"></div>
@@ -110,15 +161,11 @@ header{background:linear-gradient(135deg,#043927,#075e54);color:#fff;padding:10p
           <option value="24px">Örän uly</option>
         </select>
       </div>
-      <div style="background:#f4f6f5;padding:10px;border-radius:8px;display:flex;justify-content:space-between;align-items:center">
-        <span style="font-size:14px">🔑 Maşgala kody: <b>NUROV2026</b></span>
-        <button onclick="navigator.clipboard.writeText('NUROV2026');alert('Kopyalandy!')" style="background:#075e54;color:#fff;border:none;padding:5px 10px;border-radius:6px;font-size:13px">Kopyala</button>
-      </div>
     </div>
     <button class="btn" style="background:#d32f2f;margin-top:16px;padding:12px" onclick="lout()">🚪 Hasapdan çyk</button>
   </div>
 </div>
-<script type="module" src="./app.js?v=6"></script>
+<script type="module" src="./app.js?v=7"></script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js');}</script>
 </body>
 </html>
