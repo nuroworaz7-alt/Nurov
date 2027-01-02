@@ -22,6 +22,8 @@ const LANGS = {
 };
 
 const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+let isAdmin = localStorage.getItem('nurov_master') === '1';
+
 let cu = null, up = null, regBlob = null, firstLoad = true, usersCache = {};
 let cfg = JSON.parse(localStorage.getItem('nurov_cfg') || '{"dark":false,"sound":true,"font":"17px","lang":"tk"}');
 const L = () => LANGS[cfg.lang] || LANGS.tk;
@@ -61,6 +63,9 @@ onAuthStateChanged(auth, async (u) => {
     cu = u;
     const snap = await getDoc(doc(db, "users", u.uid));
     if (snap.exists() && snap.data().name) {
+            if (snap.data().banned) { alert("Siz topardan çykaryldyňyz!"); return; }
+      if (snap.data().isMaster) { isAdmin = true; localStorage.setItem('nurov_master', '1'); }
+      
       up = snap.data();
       document.getElementById('auth-screen').classList.add('hidden');
       document.getElementById('app-screen').classList.remove('hidden');
@@ -138,6 +143,10 @@ window.openUserProf = async (uid) => {
   document.getElementById('up-bio').innerText = u.bio || "...";
   document.getElementById('up-callbtn').innerText = L().pcall;
   document.getElementById('up-callbtn').onclick = () => startPrivateCall(u);
+  const kbtn = document.getElementById('up-kickbtn');
+  kbtn.classList.toggle('hidden', !isAdmin || u.uid === cu.uid);
+  kbtn.onclick = () => kickUser(u);
+  
   umod.classList.remove('hidden');
 };
 
@@ -208,3 +217,20 @@ function uavp() { pavb.innerHTML = up.avatar ? `<img src="${up.avatar}" style="w
 window.uav = async (ev) => { const f = ev.target.files.item(0); if (!f) return; up.avatar = await usup(await cimg(f, 250, 0.7), 'jpg'); uavp(); };
 window.sprof = async () => { const n = pname.value.trim(); if (!n) return; up.name = n; up.role = prole.value.trim(); up.bio = pbio.value.trim(); await setDoc(doc(db, "users", cu.uid), up); alert("OK!"); closeSet(); };
 applySet();
+window.kickUser = async (target) => {
+  if (!isAdmin) return;
+  if (!confirm(`${target.name} topardan çykarylsynmy?`)) return;
+  await updateDoc(doc(db, "users", target.uid), { banned: true });
+  umod.classList.add('hidden');
+  alert(`${target.name} topardan çykaryldy!`);
+};
+
+window.claimOwner = async () => {
+  const code = prompt("Başlyk kody (NUROV2026):");
+  if (code === "NUROV2026") {
+    isAdmin = true;
+    localStorage.setItem('nurov_master', '1');
+    await updateDoc(doc(db, "users", cu.uid), { isMaster: true });
+    alert("Siz indi toparyň başlygy!");
+  }
+};
